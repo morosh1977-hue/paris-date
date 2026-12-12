@@ -8,6 +8,7 @@ const places = ['PARIS, FRANCE', 'MARRAKECH → PARIS', 'ABOVE THE CLOUDS', 'RUE
 const photos = ['91234', '91231', '80117', '78431', '80141', '80140', '91273', '88909', '82580'];
 const keys = new Set();
 let chapter = 0, mode = '', score = 0, player = null, partner = null, airplane = null, rings = [], target = null, world = [], camera = [0, 5, 12], look = [0, 2, 0], sky = [.78, .72, .62], fog = 55, time = 0, last = 0, started = 0, progress = 0, photoIndex = 0, chosen = new Set(), sparks = [], stars = [], locked = false, moving = false;
+let cafe = null;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const mix = (a, b, t) => a + (b - a) * t;
 const V = (x = 0, y = 0, z = 0) => [x, y, z];
@@ -121,7 +122,7 @@ function tree(x, z) { cyl([x, .8, z], [.16, 1.6, .16], '#745242'); for (let i = 
     ball([x + Math.sin(a) * .45, 2.0 + (i % 2) * .6, z + Math.cos(a) * .45], [.75, .95, .75], i % 2 ? '#76935a' : '#426b48');
 } }
 function lamp(x, z) { cyl([x, 1.7, z], [.065, 3.4, .065], '#283b3a'); cyl([x, .14, z], [.22, .28, .22], '#283b3a'); box([x, 3.4, z], [.35, .55, .35], '#ffe0a0', world, V()).glow = 1; obj('cone', [x, 3.77, z], [.28, .25, .28], '#34403c'); }
-function character(x, z, isSalma = false) { const g = group([x, 0, z]); const a = g.children; const skin = isSalma ? '#c98e68' : '#ba805d', hair = isSalma ? '#50352b' : '#302926', shirt = isSalma ? '#42634d' : '#eee0c3', pants = isSalma ? '#7695aa' : '#514b42'; const legs = []; for (let side of [-1, 1]) {
+function character(x, z, isSalma = false, waiter = false) { const g = group([x, 0, z]); const a = g.children; const skin = isSalma ? '#c98e68' : '#ba805d', hair = isSalma ? '#50352b' : '#302926', shirt = waiter ? '#263b35' : isSalma ? '#42634d' : '#eee0c3', pants = waiter ? '#e8dece' : isSalma ? '#7695aa' : '#514b42'; const legs = []; for (let side of [-1, 1]) {
     const l = group([side * .16, .87, 0], a);
     legs.push(l);
     box([0, -.32, 0], [.25, .67, .27], pants, l.children);
@@ -146,9 +147,9 @@ else {
     for (let k = 0; k < 4; k++)
         ball([-.21 + k * .12, 2.11, .075], [.13, .12, .21], hair, a, [0, 0, -.35]);
 } for (const k of [-1, 1]) {
-    ring([k * .135, 1.94, .275], [.115, .086, .6], '#292728', a);
+    if(!waiter) ring([k * .135, 1.94, .275], [.115, .086, .6], '#292728', a);
     ball([k * .13, 1.94, .28], [.027, .032, .016], '#3a2925', a);
-} box([0, 1.95, .29], [.06, .025, .02], '#292728', a); ball([0, 1.86, .28], [.05, .058, .055], skin, a); box([0, 1.79, .268], [.105, .022, .018], '#834941', a); g.legs = legs; g.arms = arms; return g; }
+} if(!waiter) box([0, 1.95, .29], [.06, .025, .02], '#292728', a); else box([0,1.13,.225],[.47,.45,.04],'#f0e3ca',a); ball([0, 1.86, .28], [.05, .058, .055], skin, a); box([0, 1.79, .268], [.105, .022, .018], '#834941', a); g.legs = legs; g.arms = arms; return g; }
 function tower(x, z, scale = 1, lit = false) { const g = group([x, 0, z]); g.s = [scale, scale, scale]; const c = lit ? '#b89962' : '#806348'; let levels = [[0, 3], [3, 2.1], [5.8, 1.25], [9.6, .55], [13.1, .28], [15, .10]]; for (let j = 0; j < levels.length - 1; j++) {
     const [y, a] = levels[j], [yy, b] = levels[j + 1];
     for (let sx of [-1, 1])
@@ -189,17 +190,143 @@ function road() { box([0, -.14, -9], [32, .24, 70], '#bcb39a'); box([0, -.01, -9
         tree(4, z + 1);
     }
 } tower(0, -34, 1.15); }
-function cafeTable(x, z) { cyl([x, .87, z], [.82, .12, .82], '#f0e5cb'); cyl([x, .43, z], [.09, .86, .09], '#40514a'); cyl([x, .08, z], [.4, .12, .4], '#40514a'); for (const side of [-1, 1]) {
-    box([x + side * 1.05, .48, z], [.56, .12, .56], '#ad8257');
-    box([x + side * 1.30, .84, z], [.10, .67, .57], '#ad8257');
-    for (const dx of [-.2, .2])
-        for (const dz of [-.2, .2])
-            box([x + side * 1.05 + dx, .22, z + dz], [.06, .46, .06], '#45433b');
-} cyl([x, .99, z], [.15, .23, .15], '#fbf3e3'); rose(x, 1.08, z); cyl([x - .42, .96, z + .20], [.25, .05, .25], '#f8efdd'); for (let i = 0; i < 3; i++)
-    ball([x - .52 + i * .10, 1.03, z + .2], [.09, .08, .10], '#e24f56'); cyl([x + .42, .96, z + .16], [.26, .05, .26], '#f8efdd'); for (let i = 0; i < 2; i++) {
-    ball([x + .37 + i * .15, 1.035, z + .16], [.12, .065, .18], '#d9aa64');
-    ball([x + .37 + i * .15, 1.08, z + .16], [.10, .045, .14], '#69934e');
-} cyl([x + .42, 1.09, z - .32], [.105, .36, .105], '#edbd42'); box([x + .42, 1.1, z - .21], [.15, .12, .02], '#4e8559'); }
+function cafeTable(x, z, central = false) {
+    cyl([x, .87, z], [.82, .12, .82], '#f5e8d0');
+    cyl([x, .43, z], [.09, .86, .09], '#40514a');
+    cyl([x, .08, z], [.4, .12, .4], '#40514a');
+    for (const side of [-1, 1]) {
+        box([x + side * 1.05, .48, z], [.62, .12, .62], '#ad8257');
+        box([x + side * 1.36, .85, z], [.10, .74, .65], '#ad8257');
+        for (const dx of [-.25, .25]) for (const dz of [-.25, .25])
+            box([x + side * 1.05 + dx, .23, z + dz], [.065, .46, .065], '#45433b');
+    }
+    cyl([x, 1.01, z - .32], [.13, .23, .13], '#e5f1d5');
+    for (let j=0; j<3; j++) rose(x+(j-1)*.07, 1.1, z-.32+(j%2)*.07);
+    if (!central) return;
+    for (const side of [-1, 1]) {
+        cyl([x+side*.46,.95,z+.04],[.26,.045,.26],'#fff5df');
+        box([x+side*.52,.95,z+.35],[.21,.025,.18],'#52765a');
+        cyl([x+side*.43,.99,z-.33],[.07,.12,.07],'#f8e7c4');
+        ball([x+side*.43,1.09,z-.33],[.035,.065,.035],'#ffc779',world,V(),1);
+    }
+}
+function cafeFacade() {
+    box([0,-.13,0],[28,.22,26],'#b7aa96');
+    for(let x=-6;x<=6;x+=1.1) for(let z=-2;z<6;z+=1.1)
+        box([x,.005,z],[1.04,.04,1.04],(Math.round(x+z)%2?'#d2bda5':'#e0cdb5'));
+    for(let x=-6.5;x<7;x+=1) for(let y=.5;y<6.4;y+=1) box([x,y,-3.3],[1.005,1.005,.55],'#e5c8a5');
+    for(let x=-5.5;x<6;x+=1) for(let y=.42;y<3.36;y+=.84) box([x,y,-2.98],[1.005,.845,.21],'#315442');
+    for(let x of [-4.4,-1.65,1.65,4.4]) {
+        box([x,1.82,-2.80],[2.2,2.45,.12],'#d3aa71');
+        box([x,1.82,-2.70],[1.99,2.24,.09],'#c79a61').glow=.55;
+        for(let k of [-.5,.5]) box([x+k,1.82,-2.61],[.045,2.24,.045],'#315442');
+        box([x,1.85,-2.6],[2,.065,.05],'#315442');
+        box([x,.63,-2.6],[2.15,.12,.24],'#c6a87d');
+        box([x,4.9,-2.98],[1.05,1.35,.12],'#9f8065');
+        box([x,4.9,-2.87],[.87,1.17,.12],'#476064');
+    }
+    box([0,3.46,-2.75],[11.8,.49,.22],'#234a37');
+    box([0,3.68,-2.7],[11.9,.07,.25],'#e5bb78');
+    for(let j=0;j<18;j++) {
+        let x=-5.66+j*.665;
+        box([x,2.98,-2.05],[.665,.11,1.65],j%2?'#f6e7cd':'#496e51',world,[.30,0,0]);
+        box([x,2.66,-1.29],[.665,.28,.075],j%2?'#f6e7cd':'#496e51');
+    }
+    for(let j=0;j<17;j++) {
+        let x=-5.6+j*.7, y=2.65-.14*Math.cos(x*1.1);
+        ball([x,y,-1.15],[.055,.07,.055],'#ffd398',world,V(),1);
+    }
+    for(let x of [-5.8,5.8]) {
+        cyl([x,.28,-1.6],[.40,.55,.40],'#a97456');
+        for(let j=0;j<4;j++) ball([x+.2*Math.sin(j*2),.75+j*.13,-1.6],[.35,.35,.35],'#527b4e');
+    }
+    cafeTable(-4.1,-.5); cafeTable(4.1,-.5);
+    tower(11,-15,.8,true);
+}
+function seated(g, side) {
+    g.p=[side*1.05,-.35,0]; g.r[1]=-side*1.34;
+    for(const l of g.legs) {
+        l.r[0]=0;
+        const color=l.children[0].c;
+        l.children=[];
+        box([0,-.06,.20],[.25,.25,.48],color,l.children);
+        box([0,-.30,.39],[.23,.43,.24],color,l.children);
+        ball([0,-.50,.49],[.15,.09,.22],'#f1e6d6',l.children);
+    }
+    for(const a of g.arms) a.r[0]=-.65;
+}
+function cafeDishes() {
+    const food={};
+    let g=group([.43,.98,.04]); food.taco=g;
+    for(let j=0;j<2;j++) {
+        ball([0,.065,(j-.5)*.23],[.17,.095,.09],'#d9a052',g.children);
+        for(let k=0;k<4;k++) ball([-.10+k*.065,.14,(j-.5)*.23],[.045,.035,.06],k%2?'#b44b36':'#648a48',g.children);
+    }
+    g=group([-.43,.98,.04]); food.berry=g;
+    for(let j=0;j<4;j++) {
+        let x=(j%2-.5)*.17,z=(Math.floor(j/2)-.5)*.17;
+        ball([x,.07,z],[.085,.10,.085],'#d8414d',g.children);
+        ball([x,.16,z],[.06,.025,.06],'#527c43',g.children);
+    }
+    g=group([.43,.95,.38]); food.drink=g;
+    for(let side of [-1,1]) {
+        let x=side<0?-.88:0;
+        cyl([x,.18,0],[.085,.34,.085],'#edbf42',g.children);
+        box([x,.17,.082],[.13,.12,.022],'#468151',g.children);
+        cyl([x,.37,0],[.015,.22,.015],'#f9e6cd',g.children,[.12,0,.12]);
+    }
+    for(const g of Object.values(food)) g.visible=false;
+    return food;
+}
+function cafeScene() {
+    sky=rgb('#d8b5a3'); fog=50; cafeFacade(); cafeTable(0,0,true);
+    player=character(-1.15,1.6); partner=character(.9,1.6,true);
+    player.r[1]=Math.PI; partner.r[1]=Math.PI;
+    const waiter=character(3.0,-.35,false,true); waiter.r[1]=-.65;
+    cafe={waiter,food:cafeDishes(),stage:'arrival',timer:0,chat:0};
+    camera=[3.9,3.3,7.5]; look=[-.75,1.35,0];
+    dialog('Café Sousouwa · Paris','A table for two','<p>Bonjour, my love. I booked us a little table on the terrace, just for us.</p>',[['Sit together',cafeSit]]);
+}
+function cafeSit() {
+    seated(player,-1); seated(partner,1); cafe.stage='seated';
+    cafe.waiter.p=[2.0,0,-.75]; cafe.waiter.r[1]=-1;
+    camera=[.55,2.7,5.8]; look=[-.90,1.08,-.10];
+    dialog('Our waiter','Bienvenue!','<p>Good evening, Anas and Salma. What can I bring you both tonight?</p>',[['See the menu',menu]]);
+}
+function cafeServe() {
+    cafe.stage='serving'; cafe.timer=0; cafe.waiter.p=[3,0,-.6]; cafe.waiter.r[1]=-Math.PI/2;
+    dialog('A little Paris feast','Coming right up!','<p>The waiter is bringing all your favorites…</p>',[]);
+}
+function cafeServed() {
+    cafe.stage='served'; Object.values(cafe.food).forEach(g=>g.visible=true);
+    cafe.waiter.p=[2.9,0,-1.2]; cafe.waiter.r[1]=.8;
+    dialog('Bon appétit, sousouwa','Dinner is served','<p>Tacosssss, fresh fraise and Hawai. Everything you love, all at our little table.</p>',[['Cheers, my love',cafeToast],['Look at our dinner',cafeCloseup]]);
+}
+function cafeCloseup() {
+    camera=[1.5,2.6,3.2]; look=[-.42,.95,0];
+    dialog('Made for Salma','All your favorites','<p>A little feast, red roses and a date I never want to end.</p>',[['Cheers, my love',cafeToast]]);
+}
+function cafeToast() {
+    cafe.stage='toast'; cafe.timer=0;
+    camera=[1.8,2.45,5.1]; look=[-.6,1.1,0];
+    for(const g of [player,partner]) {g.arms[0].r[0]=-1.12;g.arms[1].r[0]=-.65;}
+    dialog('To us · 16.03.2025','Cheers, sweetheart ♥','<p>Here’s to us, to every laugh, and to all the dates we still have ahead of us.</p>',[['Let’s talk',()=>cafeChat(0)]]);
+}
+function cafeChat(i) {
+    cafe.stage='chat'; cafe.chat=i;
+    const lines=[['Anas','Being here with you makes even the simplest things feel special.'],['Anas','Remember the night we spent together? It is one of my favorite memories with you.'],['Anas','I wish I could keep every little moment with you forever. I have something for you…']];
+    dialog('Across the table · '+(i+1)+' / '+lines.length,lines[i][0],'<p>“'+lines[i][1]+'”</p>',[[i===lines.length-1?'Find the little note':'Keep talking',i===lines.length-1?cafeNote:()=>cafeChat(i+1)]]);
+}
+function cafeNote() {
+    cafe.stage='note';
+    box([0,.965,.48],[.34,.02,.22],'#fff5de',world,[0,.15,0]);
+    camera=[1.25,2.6,3.2]; look=[-.38,.98,.1];
+    dialog('A note on your table','For sousouwa dyali','<div class="envelope"><span class="seal">♥</span></div><p>A little surprise from Anas, just for you.</p>',[['Open my note',()=>dialog('From Anas, with love','My sweetheart','<p>I’ll love u babe today and tomorrow and everday my sweetheart ❤️</p>',[['Keep this memory',cafePhoto]])]]);
+}
+function cafePhoto() {
+    cafe.stage='photo';
+    dialog('A date to remember','My favorite place is you','<img class="photo" src="assets/91234.jpg" alt="Anas and Salma together"><p>One day, a real date in Paris too. ♥</p>',[['Let’s make a portrait',()=>setChapter(5)]]);
+}
 function park(night = false) { box([0, -.15, 0], [70, .25, 80], night ? '#33463b' : '#8fa67a'); box([0, .01, 1], [5, .06, 55], night ? '#82715f' : '#d8c5a4'); for (let i = 0; i < 9; i++) {
     tree(-7, -i * 5 + 10);
     tree(7, -i * 5 + 10);
@@ -217,6 +344,7 @@ function plane() { const g = group([0, 3, 0]); const a = g.children; ball([0, 0,
 } return g; }
 function setChapter(i) {
     chapter = i;
+    cafe = null;
     mode = '';
     world = [];
     player = null;
@@ -289,16 +417,8 @@ function setChapter(i) {
             dialog('Bonjour, Paris', 'Take my hand', '<p>Walk together to the golden circle near the red flowers.</p>', [['Let’s walk', () => activity('walk')]]);
             break;
         case 4:
-            road();
-            cafeTable(0, 0);
-            player = character(-1.5, .5);
-            partner = character(1.5, .5, true);
-            player.r[1] = .6;
-            partner.r[1] = -.6;
-            camera = [4, 3.8, 6];
-            look = [0, 1.25, 0];
             chosen = new Set();
-            menu();
+            cafeScene();
             break;
         case 5:
             road();
@@ -364,7 +484,11 @@ else {
     $('hud').textContent = 'Walk to the golden circle ♥';
     $('marker').hidden = false;
 } }
-function menu() { dialog('A table for two', 'Your favorites', '<p>Tap each treat to order our little Paris feast.</p><div class="menu">' + [['taco', '🌮', 'Tacosssss'], ['berry', '🍓', 'Fraise'], ['drink', '🍹', 'Hawai']].map(([id, e, t]) => `<button data-food="${id}" aria-pressed="${chosen.has(id)}"><strong>${e}</strong>${t}</button>`).join('') + '</div><p>' + (chosen.size === 3 ? 'Everything you love, at one table. ♥' : `${chosen.size} of 3 ordered`) + '</p>', chosen.size === 3 ? [['Open the hidden note', () => dialog('From Anas, with love', 'That special night', '<p>One of my favorite memories is the night we spent together. I wish I could hold on to that feeling forever.</p>', [['Let’s make a portrait', () => setChapter(5)]])]] : []); document.querySelectorAll('[data-food]').forEach(b => b.onclick = () => { chosen.add(b.dataset.food); menu(); }); }
+function menu() {
+    cafe.stage='menu';
+    dialog('Café Sousouwa · menu','Order our favorites','<p>Pick everything you want for our date.</p><div class="menu">'+[['taco','🌮','Tacosssss'],['berry','🍓','Fraise'],['drink','🍹','Hawai']].map(([id,e,t])=>`<button data-food="${id}" aria-pressed="${chosen.has(id)}"><strong>${e}</strong>${t}</button>`).join('')+'</div><p>'+chosen.size+' / 3 selected</p>',chosen.size===3?[['Place our order',cafeServe]]:[]);
+    document.querySelectorAll('[data-food]').forEach(b=>b.onclick=()=>{const id=b.dataset.food; if(chosen.has(id))chosen.delete(id);else chosen.add(id);menu();});
+}
 function gallery() { dialog('Our real memories', photoIndex === 0 ? 'My favorite place is you' : 'A moment to keep', `<img class="photo" src="assets/${photos[photoIndex]}.jpg" alt="A photo from Anas and Salma’s memories"><div class="photo-controls"><button id="prevPhoto" aria-label="Previous photo">‹</button><span>${photoIndex + 1} / ${photos.length}</span><button id="nextPhoto" aria-label="Next photo">›</button></div>`, [['Keep this memory', () => setChapter(6)]]); $('prevPhoto').onclick = () => { photoIndex = (photoIndex + photos.length - 1) % photos.length; gallery(); }; $('nextPhoto').onclick = () => { photoIndex = (photoIndex + 1) % photos.length; gallery(); }; }
 function attachLock() { if (locked)
     return; locked = true; const g = group([2.23, 1.25, 1]); box([0, 0, 0], [.28, .33, .22], '#bd3f4b', g.children); ring([0, .20, 0], [.11, .17, .65], '#f4ce77', g.children, V(), 1); dialog('A promise in Paris', 'A + S, forever', '<p>Our little red lock is on the bridge. Wherever life takes us, I hope we always find our way back to each other.</p>', [['To the Eiffel Tower', () => setChapter(7)]]); }
@@ -380,6 +504,18 @@ function burst(x, y, z) { const colors = ['#ffd68c', '#f8a8b7', '#b7e3af', '#fff
     sparks.push({ o, v, age: 0 });
 } }
 function step(dt) {
+    if(chapter===4 && cafe) {
+        if(cafe.stage==='serving') {
+            cafe.timer+=dt; const w=cafe.waiter;
+            w.p[0]=Math.max(1.8,3-cafe.timer*.9);
+            w.legs[0].r[0]=Math.sin(cafe.timer*9)*.45; w.legs[1].r[0]=-w.legs[0].r[0];
+            if(cafe.timer>=1.5) {w.legs.forEach(l=>l.r[0]=0);cafeServed();}
+        } else if(cafe.stage==='toast') {
+            cafe.timer+=dt;
+            if(cafe.timer>1.5) for(const g of [player,partner]) g.arms[0].r[0]=-.65;
+        }
+    }
+
     const dx = (keys.has('right') ? 1 : 0) - (keys.has('left') ? 1 : 0), dy = (keys.has('up') ? 1 : 0) - (keys.has('down') ? 1 : 0);
     if (mode === 'flight') {
         airplane.p[0] = clamp(airplane.p[0] + dx * dt * 3.8, -4.3, 4.3);
@@ -471,7 +607,7 @@ $('music').onclick = () => { $('musicBox').hidden = false; if (!$('player').getA
 $('closeMusic').onclick = () => { $('musicBox').hidden = true; };
 try {
     init();
-    setChapter(0);
+    setChapter(location.hash.toLowerCase() === "#cafe" ? 4 : 0);
     requestAnimationFrame(tick);
 }
 catch (e) {
