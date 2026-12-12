@@ -478,3 +478,16 @@ footer button {
     width: min(390px, 36vw);
   }
 }
+
+/* Café date: keep the terrace visible above the dialogue on small screens. */
+body[data-chapter="4"] .paper { background:#fff5e9; border-color:#c5a678; }
+body[data-chapter="4"] .menu button { min-height:65px; }
+body[data-chapter="4"] .menu button:hover { outline:2px solid #52765a; }
+@media(max-width:899px) {
+  body[data-chapter="4"] #dialog { bottom:48px; max-height:43dvh; }
+  body[data-chapter="4"] .paper { padding:13px 16px; }
+  body[data-chapter="4"] .paper h1 { font-size:26px; margin:6px 0; }
+  body[data-chapter="4"] .paper p { font-size:13px; margin:6px 0 9px; }
+  body[data-chapter="4"] .primary, body[data-chapter="4"] .secondary { padding:9px 15px; }
+  body[data-chapter="4"] .photo { height:120px; }
+}
